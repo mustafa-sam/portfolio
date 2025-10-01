@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mustafa Al-Ogaidi | Portfolio</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          primary: { 500: '#6366f1', 600: '#4f46e5' },
+          accent: { 500: '#10b981', 600: '#059669' },
+          neutral: { 50: '#f9fafb', 100: '#f3f4f6', 900: '#111827', 950: '#030712' }
+        },
+        animation: {
+          'fade-in': 'fadeIn 0.6s ease-out',
+          'float-slow': 'float 12s ease-in-out infinite',
+          'glow': 'glow 3s ease-in-out infinite alternate',
+          'fade-up': 'fadeUp 0.8s ease-out',
+          'slide-in-left': 'slideInLeft 0.8s ease-out',
+          'slide-in-right': 'slideInRight 0.8s ease-out',
+          'scroll-reveal': 'scrollReveal 0.6s ease-out forwards'
+        },
+        keyframes: {
+          fadeIn: { '0%': { opacity: 0 }, '100%': { opacity: 1 } },
+          float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-15px)' } },
+          glow: { '0%': { boxShadow: '0 0 0 0 rgba(99, 102, 241, 0.4)' }, '100%': { boxShadow: '0 0 20px 4px rgba(99, 102, 241, 0.6)' } },
+          fadeUp: { '0%': { opacity: 0, transform: 'translateY(15px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+          slideInLeft: { '0%': { opacity: 0, transform: 'translateX(-30px)' }, '100%': { opacity: 1, transform: 'translateX(0)' } },
+          slideInRight: { '0%': { opacity: 0, transform: 'translateX(30px)' }, '100%': { opacity: 1, transform: 'translateX(0)' } },
+          scrollReveal: { '0%': { opacity: 0, transform: 'translateY(20px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } }
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body {
+    scroll-behavior: smooth;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .page { 
+    display: none; 
+    opacity: 0;
+    animation: fade-in 0.6s ease-out forwards;
+  }
+  .page.active { 
+    display: block; 
+    opacity: 1;
+  }
+  .project-card {
+    transition: transform 0.5s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.5s;
+    border-radius: 1.75rem; 
+    overflow: hidden;
+    box-shadow: 0 10px 30px -10px rgba(0,0,0,0.08);
+    background: linear-gradient(135deg, rgba(255,255,255,0.98), rgba(249,250,251,0.98));
+  }
+  .dark .project-card {
+    background: linear-gradient(135deg, rgba(17,24,39,0.92), rgba(3,7,18,0.92));
+  }
+  .project-card:hover {
+    transform: translateY(-15px) scale(1.02);
+    box-shadow: 0 40px 80px -20px rgba(99,102,241,0.35);
+  }
+  .blob { 
+    position:absolute; 
+    border-radius:50%; 
+    filter:blur(120px); 
+    z-index:-1; 
+    opacity:0.25; 
+    animation: float-slow; 
+  }
+  .typed-text { 
+    border-right:2px solid #6366f1; 
+    padding-right:2px; 
+    white-space:nowrap; 
+    overflow:hidden; 
+  }
+  .hero-gradient { 
+    background: linear-gradient(135deg,#f0f9ff,#e0f2fe,#dbeafe); 
+  }
+  .dark .hero-gradient { 
+    background: linear-gradient(135deg,#0f172a,#1e293b,#334155); 
+  }
+  .glow-btn { 
+    animation: glow 3s ease-in-out infinite alternate; 
+  }
+  .skill-badge {
+    transition: all 0.3s ease;
+  }
+  .skill-badge:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.3);
+  }
+  .project-tab {
+    transition: all 0.3s ease;
+    border-radius: 1rem;
+    padding: 1rem;
+    text-align: center;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .project-tab:hover {
+    background: linear-gradient(to right, #6366f1, #10b981);
+    color: white;
+    transform: translateY(-2px);
+  }
+  .scroll-item {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  }
+  .scroll-item.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .hover-card {
+    transition: all 0.3s ease;
+    border-radius: 1.5rem;
+  }
+  .hover-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  }
+  .mobile-menu {
+    display: none;
+  }
+  .mobile-menu.active {
+    display: block;
+  }
+  @media (max-width: 768px) {
+    .mobile-menu-btn {
+      display: block;
+    }
+    .desktop-menu {
+      display: none;
+    }
+    .mobile-menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: white;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 1rem;
+      z-index: 40;
+    }
+    .dark .mobile-menu {
+      background: #1f2937;
+      border-bottom-color: #374151;
+    }
+    .mobile-menu a,
+    .mobile-menu button {
+      display: block;
+      padding: 0.75rem 0;
+      font-weight: 500;
+      color: #111827;
+    }
+    .dark .mobile-menu a,
+    .dark .mobile-menu button {
+      color: #f9fafb;
+    }
+    .hero-gradient {
+      padding-top: 2rem;
+      padding-bottom: 2rem;
+    }
+    h1 {
+      font-size: 2.5rem !important;
+    }
+    .professional-expertise-grid {
+      grid-template-columns: 1fr !important;
+      gap: 1.5rem !important;
+    }
+    .education-cert-grid {
+      grid-template-columns: 1fr !important;
+      gap: 2rem !important;
+    }
+    .project-grid {
+      grid-template-columns: 1fr !important;
+      gap: 2rem !important;
+    }
+    .project-tab-grid {
+      grid-template-columns: 1fr !important;
+      gap: 0.5rem !important;
+    }
+    .project-tab {
+      padding: 0.75rem !important;
+      font-size: 0.875rem !important;
+    }
+  }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 transition-colors duration-500">
+
+  <!-- Floating Blobs -->
+  <div class="blob w-[500px] h-[500px] bg-primary-500 top-10 -left-20"></div>
+  <div class="blob w-[400px] h-[400px] bg-accent-500 bottom-10 -right-20"></div>
+
+  <!-- Navigation -->
+  <nav class="fixed top-0 w-full z-50 bg-white/90 dark:bg-neutral-950/90 backdrop-blur-xl border-b border-neutral-200 dark:border-neutral-800">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <div class="flex items-center space-x-2.5">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center shadow-lg">
+          <i class="fas fa-database text-white text-base"></i>
+        </div>
+        <span class="font-bold text-xl tracking-tight">Portfolio</span>
+      </div>
+      <div class="flex items-center space-x-6">
+        <button id="theme-toggle" class="p-2.5 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+          <i class="fas fa-moon text-gray-600 dark:text-gray-300"></i>
+        </button>
+        <button id="mobile-menu-btn" class="md:hidden p-2.5 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+          <i class="fas fa-bars text-gray-600 dark:text-gray-300"></i>
+        </button>
+        <div class="hidden md:flex space-x-8 desktop-menu">
+          <button onclick="showPage('home')" class="font-medium hover:text-primary-500 transition-colors">Home</button>
+          <button onclick="showPage('projects')" class="font-medium hover:text-primary-500 transition-colors">Projects</button>
+        </div>
+      </div>
+    </div>
+    <div id="mobile-menu" class="mobile-menu hidden md:hidden">
+      <button onclick="showPage('home')" class="block w-full text-left font-medium hover:text-primary-500 transition-colors py-2">Home</button>
+      <button onclick="showPage('projects')" class="block w-full text-left font-medium hover:text-primary-500 transition-colors py-2">Projects</button>
+    </div>
+  </nav>
+
+  <!-- Home Page -->
+  <main class="pt-24">
+    <section id="home" class="page active">
+      <!-- Hero Section -->
+      <div class="hero-gradient py-16 md:py-32">
+        <div class="max-w-6xl mx-auto px-6 text-center">
+          <div class="inline-flex items-center justify-center w-24 h-24 md:w-32 md:h-32 rounded-full bg-gradient-to-br from-primary-500 to-accent-500 mb-6 md:mb-10 shadow-2xl animate-float-slow mx-auto">
+            <i class="fas fa-database text-white text-3xl md:text-4xl"></i>
+          </div>
+          <h1 class="text-3xl md:text-5xl lg:text-7xl font-extrabold mb-4 md:mb-8 tracking-tight animate-fade-up">
+            Mustafa <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-accent-600">Al-Ogaidi</span>
+          </h1>
+          <p class="text-lg md:text-xl text-neutral-700 dark:text-neutral-300 max-w-3xl mx-auto mb-8 md:mb-12 leading-relaxed animate-fade-up">
+            <span id="typed-text" class="typed-text"></span>
+          </p>
+          <div class="flex flex-wrap justify-center gap-3 md:gap-5 animate-fade-up">
+            <button onclick="showPage('projects')" class="px-6 md:px-10 py-3 md:py-4 bg-gradient-to-r from-primary-500 to-accent-500 text-white font-semibold rounded-xl md:rounded-2xl shadow-xl md:shadow-2xl hover:shadow-2xl md:hover:shadow-3xl transition-all duration-300 transform hover:scale-105 glow-btn text-sm md:text-base">
+              View My Projects
+            </button>
+            <button class="px-6 md:px-10 py-3 md:py-4 border-2 border-neutral-300 dark:border-neutral-700 rounded-xl md:rounded-2xl font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors text-sm md:text-base" onclick="scrollToExperience()">
+              View Experience
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Professional Summary -->
+      <div class="max-w-7xl mx-auto px-4 md:px-6 py-12 md:py-20">
+        <div class="bg-white dark:bg-neutral-900 rounded-2xl md:rounded-3xl p-6 md:p-10 shadow-xl md:shadow-2xl scroll-item">
+          <h2 class="text-2xl md:text-4xl font-bold mb-6 md:mb-12 text-center text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-accent-600">Professional Expertise</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 professional-expertise-grid">
+            <div class="text-center p-4 md:p-8 rounded-xl md:rounded-2xl bg-gradient-to-br from-primary-50/70 to-accent-50/70 dark:from-primary-900/30 dark:to-accent-900/30 backdrop-blur-sm hover:scale-105 transition-transform duration-300">
+              <div class="w-12 h-12 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-primary-500 to-accent-500 mx-auto mb-3 md:mb-6 flex items-center justify-center">
+                <i class="fas fa-chart-line text-white text-lg md:text-2xl"></i>
+              </div>
+              <h3 class="text-lg md:text-2xl font-bold mb-2 md:mb-4">Advanced Data Analysis</h3>
+              <p class="text-neutral-600 dark:text-neutral-300 text-sm md:text-lg">
+                Statistical modeling, hypothesis testing, and exploratory data analysis to uncover hidden patterns
+              </p>
+            </div>
+            <div class="text-center p-4 md:p-8 rounded-xl md:rounded-2xl bg-gradient-to-br from-primary-50/70 to-accent-50/70 dark:from-primary-900/30 dark:to-accent-900/30 backdrop-blur-sm hover:scale-105 transition-transform duration-300">
+              <div class="w-12 h-12 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-primary-500 to-accent-500 mx-auto mb-3 md:mb-6 flex items-center justify-center">
+                <i class="fas fa-brain text-white text-lg md:text-2xl"></i>
+              </div>
+              <h3 class="text-lg md:text-2xl font-bold mb-2 md:mb-4">Machine Learning</h3>
+              <p class="text-neutral-600 dark:text-neutral-300 text-sm md:text-lg">
+                Building and deploying predictive models using supervised and unsupervised learning algorithms
+              </p>
+            </div>
+            <div class="text-center p-4 md:p-8 rounded-xl md:rounded-2xl bg-gradient-to-br from-primary-50/70 to-accent-50/70 dark:from-primary-900/30 dark:to-accent-900/30 backdrop-blur-sm hover:scale-105 transition-transform duration-300">
+              <div class="w-12 h-12 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-primary-500 to-accent-500 mx-auto mb-3 md:mb-6 flex items-center justify-center">
+                <i class="fas fa-chart-bar text-white text-lg md:text-2xl"></i>
+              </div>
+              <h3 class="text-lg md:text-2xl font-bold mb-2 md:mb-4">Data Visualization</h3>
+              <p class="text-neutral-600 dark:text-neutral-300 text-sm md:text-lg">
+                Creating interactive dashboards that communicate complex insights with clarity and impact
+              </p>
+            </div>
+            <div class="text-center p-4 md:p-8 rounded-xl md:rounded-2xl bg-gradient-to-br from-primary-50/70 to-accent-50/70 dark:from-primary-900/30 dark:to-accent-900/30 backdrop-blur-sm hover:scale-105 transition-transform duration-300">
+              <div class="w-12 h-12 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-primary-500 to-accent-500 mx-auto mb-3 md:mb-6 flex items-center justify-center">
+                <i class="fas fa-lightbulb text-white text-lg md:text-2xl"></i>
+              </div>
+              <h3 class="text-lg md:text-2xl font-bold mb-2 md:mb-4">Business Intelligence</h3>
+              <p class="text-neutral-600 dark:text-neutral-300 text-sm md:text-lg">
+                Translating technical findings into actionable business recommendations and strategies
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Skills Section -->
+      <div class="max-w-7xl mx-auto px-4 md:px-6 py-12 md:py-20">
+        <div class="text-center mb-8 md:mb-16 scroll-item">
+          <h2 class="text-2xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-accent-600">Technical Skills</h2>
+          <p class="text-base md:text-xl text-neutral-600 dark:text-neutral-400 mt-2 md:mt-4">Mastering the tools that drive data-driven decisions</p>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+          <div class="skill-badge bg-white dark:bg-neutral-900 p-4 md:p-6 rounded-xl md:rounded-2xl shadow-lg text-center hover:shadow-xl">
+            <i class="fab fa-python text-2xl md:text-3xl text-primary-500 mb-2 md:mb-3"></i>
+            <h3 class="font-semibold text-base md:text-lg">Python</h3>
+          </div>
+          <div class="skill-badge bg-white dark:bg-neutral-900 p-4 md:p-6 rounded-xl md:rounded-2xl shadow-lg text-center hover:shadow-xl">
+            <i class="fas fa-database text-2xl md:text-3xl text-accent-500 mb-2 md:mb-3"></i>
+            <h3 class="font-semibold text-base md:text-lg">SQL</h3>
+          </div>
+          <div class="skill-badge bg-white dark:bg-neutral-900 p-4 md:p-6 rounded-xl md:rounded-2xl shadow-lg text-center hover:shadow-xl">
+            <i class="fas fa-file-excel text-2xl md:text-3xl text-primary-500 mb-2 md:mb-3"></i>
+            <h3 class="font-semibold text-base md:text-lg">Excel</h3>
+          </div>
+          <div class="skill-badge bg-white dark:bg-neutral-900 p-4 md:p-6 rounded-xl md:rounded-2xl shadow-lg text-center hover:shadow-xl">
+            <i class="fas fa-chart-pie text-2xl md:text-3xl text-accent-500 mb-2 md:mb-3"></i>
+            <h3 class="font-semibold text-base md:text-lg">Power BI</h3>
+          </div>
+        </div>
+      </div>
+
+      <!-- Education & Certifications -->
+      <div class="max-w-7xl mx-auto px-4 md:px-6 py-12 md:py-20">
+        <div class="grid grid-cols-1 gap-8 md:gap-12 education-cert-grid">
+          <!-- Education -->
+          <div class="hover-card bg-white dark:bg-neutral-900 rounded-xl md:rounded-2xl p-6 md:p-8 shadow-lg scroll-item">
+            <h2 class="text-2xl md:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-accent-600 mb-6 md:mb-8">Education</h2>
+            <div class="space-y-4 md:space-y-6">
+              <div class="border-l-3 md:border-l-4 border-primary-500 pl-4 md:pl-6">
+                <h3 class="text-base md:text-xl font-bold">Bachelor's degree, Computer Science</h3>
+                <p class="text-neutral-600 dark:text-neutral-400 text-sm md:text-base">University of the People</p>
+              </div>
+              <div class="border-l-3 md:border-l-4 border-accent-500 pl-4 md:pl-6">
+                <h3 class="text-base md:text-xl font-bold">Bachelor's degree, Law</h3>
+                <p class="text-neutral-600 dark:text-neutral-400 text-sm md:text-base">Al-Farabi University</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Certifications -->
+          <div class="hover-card bg-white dark:bg-neutral-900 rounded-xl md:rounded-2xl p-6 md:p-8 shadow-lg scroll-item">
+            <h2 class="text-2xl md:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-accent-600 mb-6 md:mb-8">Licenses & Certifications</h2>
+            <div class="space-y-4 md:space-y-6">
+              <div class="border-l-3 md:border-l-4 border-primary-500 pl-4 md:pl-6">
+                <h3 class="text-base md:text-xl font-bold">IBM Data Science Specialization</h3>
+                <p class="text-neutral-600 dark:text-neutral-400 text-sm md:text-base">IBM | Issued Sep 2024 | Credential ID: PVTP44WKZNL3</p>
+                <p class="text-neutral-700 dark:text-neutral-300 mt-1 md:mt-2 text-sm md:text-base">Skills: Supervised Learning, SQL, +9 more</p>
+              </div>
+              <div class="border-l-3 md:border-l-4 border-accent-500 pl-4 md:pl-6">
+                <h3 class="text-base md:text-xl font-bold">Google Data Analytics Specialization</h3>
+                <p class="text-neutral-600 dark:text-neutral-400 text-sm md:text-base">Google | Issued Jul 2023 | Credential ID: 32BADV6FU9D4</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Work Experience -->
+      <div id="work-experience" class="max-w-7xl mx-auto px-4 md:px-6 py-12 md:py-20">
+        <div class="text-center mb-8 md:mb-16 scroll-item">
+          <h2 class="text-2xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-accent-600">Work Experience</h2>
+          <div class="w-32 h-1 bg-gradient-to-r from-primary-500 to-accent-500 mx-auto mt-4"></div>
+        </div>
+        <div class="space-y-8 md:space-y-10">
+          <!-- Data Analyst / Project Lead -->
+          <div class="hover-card bg-white dark:bg-neutral-900 rounded-xl md:rounded-2xl p-6 md:p-8 shadow-lg scroll-item">
+            <div class="flex flex-col md:flex-row md:items-start justify-between mb-4">
+              <div class="flex-1">
+                <h3 class="text-lg md:text-xl font-bold text-primary-600 dark:text-primary-400">Data Analyst / Project Lead</h3>
+                <p class="text-neutral-600 dark:text-neutral-400 text-sm md:text-base">Shati Aljoud General Trading LTD</p>
+                <p class="text-neutral-500 dark:text-neutral-400 text-sm">Hybrid · Feb 2025 – Present</p>
+              </div>
+            </div>
+            <ul class="text-neutral-700 dark:text-neutral-300 leading-relaxed text-sm md:text-base list-disc pl-5 space-y-2">
+              <li>Lead analytics projects across Sales & HR from data collection to dashboards and automated reporting.</li>
+              <li>Built Power BI dashboards & Python ETL pipelines, cutting managers’ decision-making time by 25% and surfacing underperforming regions 20% faster.</li>
+              <li>Engineered predictive models (scikit-learn, feature engineering) that improved sales & demand forecast accuracy by 12%, enabling more efficient inventory planning.</li>
+              <li>Automated weekly ETL & reporting, reducing reporting cycle time from 4 hours → 30 minutes (–87%) and eliminating manual errors.</li>
+              <li>Partnered with Operations & HR to define 10+ KPIs, optimize staffing schedules, and reduce inventory shortages by 15%.</li>
+            </ul>
+            <p class="text-neutral-600 dark:text-neutral-400 mt-4 text-sm"><strong>Tools:</strong> Python (Pandas, NumPy, scikit-learn), SQL, Power BI, Excel, ETL</p>
+          </div>
+          
+          <!-- Data Analyst -->
+          <div class="hover-card bg-white dark:bg-neutral-900 rounded-xl md:rounded-2xl p-6 md:p-8 shadow-lg scroll-item">
+            <div class="flex flex-col md:flex-row md:items-start justify-between mb-4">
+              <div class="flex-1">
+                <h3 class="text-lg md:text-xl font-bold text-primary-600 dark:text-primary-400">Data Analyst</h3>
+                <p class="text-neutral-600 dark:text-neutral-400 text-sm md:text-base">Shati Aljoud General Trading LTD</p>
+                <p class="text-neutral-500 dark:text-neutral-400 text-sm">On-site · Sep 2023 – Feb 2025</p>
+              </div>
+            </div>
+            <ul class="text-neutral-700 dark:text-neutral-300 leading-relaxed text-sm md:text-base list-disc pl-5 space-y-2">
+              <li>Designed sales dashboards (Power BI + Python), accelerating performance tracking and contributing to an 11% sales increase across key regions.</li>
+              <li>Processed and cleaned 50K+ sales records, improving data accuracy and enabling managers to detect weak-performing regions 20% faster.</li>
+              <li>Streamlined recurring reports, cutting manual effort by 80% and reducing reporting turnaround from 1 day → 2 hours.</li>
+              <li>Built a Product Performance Dashboard (Excel + Python) to track profitability, reducing product waste by 10% and supporting pricing adjustments that boosted margins.</li>
+              <li>Supported demand modeling & forecasting, helping prevent stockouts and increasing forecast reliability by 12%.</li>
+            </ul>
+            <p class="text-neutral-600 dark:text-neutral-400 mt-4 text-sm"><strong>Tools:</strong> Python, SQL, Power BI, Excel, ETL</p>
+          </div>
+          
+          <!-- Data Analyst Intern -->
+          <div class="hover-card bg-white dark:bg-neutral-900 rounded-xl md:rounded-2xl p-6 md:p-8 shadow-lg scroll-item">
+            <div class="flex flex-col md:flex-row md:items-start justify-between mb-4">
+              <div class="flex-1">
+                <h3 class="text-lg md:text-xl font-bold text-primary-600 dark:text-primary-400">Data Analyst Intern</h3>
+                <p class="text-neutral-600 dark:text-neutral-400 text-sm md:text-base">Shati Aljoud General Trading LTD</p>
+                <p class="text-neutral-500 dark:text-neutral-400 text-sm">On-site · Jan 2023 – Sep 2023</p>
+              </div>
+            </div>
+            <ul class="text-neutral-700 dark:text-neutral-300 leading-relaxed text-sm md:text-base list-disc pl-5 space-y-2">
+              <li>Created Excel dashboards to track KPIs, improving visibility of sales and operations performance.</li>
+              <li>Cleaned and standardized order datasets, reducing reporting errors by 15% and cutting order fulfillment time by 10%.</li>
+            </ul>
+            <p class="text-neutral-600 dark:text-neutral-400 mt-4 text-sm"><strong>Tools:</strong> Excel, basic SQL, data cleaning</p>
+          </div>
+          
+          <!-- Product Officer -->
+          <div class="hover-card bg-white dark:bg-neutral-900 rounded-xl md:rounded-2xl p-6 md:p-8 shadow-lg scroll-item">
+            <div class="flex flex-col md:flex-row md:items-start justify-between mb-4">
+              <div class="flex-1">
+                <h3 class="text-lg md:text-xl font-bold text-primary-600 dark:text-primary-400">Product Officer</h3>
+                <p class="text-neutral-600 dark:text-neutral-400 text-sm md:text-base">Al-Fajer</p>
+                <p class="text-neutral-500 dark:text-neutral-400 text-sm">On-site · Feb 2022 – Aug 2022</p>
+              </div>
+            </div>
+            <ul class="text-neutral-700 dark:text-neutral-300 leading-relaxed text-sm md:text-base list-disc pl-5 space-y-2">
+              <li>Assisted in coordinating warehouse operations across 10+ product categories, contributing to an 8% improvement in inventory accuracy.</li>
+              <li>Supported workflow enhancements, which increased order fulfillment speed by 4% and reduced operational errors by 20%.</li>
+              <li>Created Excel-based dashboards to track logistics KPIs, enabling managers to make faster, data-driven decisions.</li>
+            </ul>
+            <p class="text-neutral-600 dark:text-neutral-400 mt-4 text-sm"><strong>Tools:</strong> Microsoft Excel, Warehouse Operations</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Projects Page -->
+    <section id="projects" class="page">
+      <div class="max-w-7xl mx-auto px-4 md:px-6 py-16 md:py-24">
+        <div class="text-center mb-10 md:mb-16">
+          <h2 class="text-2xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-accent-600 animate-fade-up">Featured Projects</h2>
+          <p class="text-base md:text-xl text-neutral-600 dark:text-neutral-400 mt-2 md:mt-4 animate-fade-up">Innovative solutions that showcase my analytical expertise</p>
+        </div>
+        <div class="grid grid-cols-1 gap-8 md:gap-12 project-grid">
+          <!-- Employee Attrition Project -->
+          <div class="project-card animate-slide-in-left">
+            <div class="p-6 md:p-8">
+              <div class="flex items-center mb-4 md:mb-6">
+                <div class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center mr-3 md:mr-4">
+                  <i class="fas fa-user-times text-white text-sm md:text-base"></i>
+                </div>
+                <h3 class="text-xl md:text-2xl font-bold">Employee Attrition Prediction</h3>
+              </div>
+              <p class="text-neutral-600 dark:text-neutral-300 mb-4 md:mb-6 text-sm md:text-base">
+                This project predicts employee attrition and identifies key drivers using HR data. Work-related factors overtime, frequent travel, low satisfaction, and early tenure are the strongest predictors.
+              </p>
+              <div class="grid grid-cols-3 gap-2 md:gap-3 mb-4 md:mb-6 project-tab-grid">
+                <div class="project-tab bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700" onclick="window.open('https://colab.research.google.com/drive/1EH3hCsAKGqMjbpepdsR_NKj7coN4MIpp?usp=sharing', '_blank')">
+                  <i class="fas fa-book-open text-primary-500 mb-1 md:mb-2"></i>
+                  <div class="text-xs md:text-sm">Notebook</div>
+                </div>
+                <div class="project-tab bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700" onclick="window.open('https://app.powerbi.com/view?r=eyJrIjoiMmFlZTk0NmMtOWUzMS00MWY5LWI0MDYtMzNhMGE5ZDg3ZTE5IiwidCI6ImM5NGQzNzNmLTVmMzMtNDVmNC05MWVkLTdhMTIxMWM4MTFiOCIsImMiOjl9', '_blank')">
+                  <i class="fas fa-chart-pie text-accent-500 mb-1 md:mb-2"></i>
+                  <div class="text-xs md:text-sm">Power BI</div>
+                </div>
+                <div class="project-tab bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700" onclick="window.open('https://drive.google.com/file/d/1rB2R2VwALOjwUr6-f0_l9fL88rNjpXj2/view?usp=sharing', '_blank')">
+                  <i class="fas fa-file-alt text-primary-500 mb-1 md:mb-2"></i>
+                  <div class="text-xs md:text-sm">Documentation</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Customer Subscription & Discounts Project -->
+          <div class="project-card animate-slide-in-right">
+            <div class="p-6 md:p-8">
+              <div class="flex items-center mb-4 md:mb-6">
+                <div class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-gradient-to-br from-accent-500 to-primary-500 flex items-center justify-center mr-3 md:mr-4">
+                  <i class="fas fa-shopping-cart text-white text-sm md:text-base"></i>
+                </div>
+                <h3 class="text-xl md:text-2xl font-bold">Customer Subscription & Discount Analysis</h3>
+              </div>
+              <p class="text-neutral-600 dark:text-neutral-300 mb-4 md:mb-6 text-sm md:text-base">
+                This project predicts customer subscription behavior and analyzes discount usage patterns. Key drivers are subscription status and gender, while age, spending, and location have minor effects.
+              </p>
+              <div class="grid grid-cols-3 gap-2 md:gap-3 mb-4 md:mb-6 project-tab-grid">
+                <div class="project-tab bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700" onclick="window.open('https://colab.research.google.com/drive/1fOmwPr4riRsuoFR-OcD-eMutLhejh9tV?usp=sharing', '_blank')">
+                  <i class="fas fa-book-open text-primary-500 mb-1 md:mb-2"></i>
+                  <div class="text-xs md:text-sm">Notebook</div>
+                </div>
+                <div class="project-tab bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700" onclick="window.open('https://app.powerbi.com/view?r=eyJrIjoiYWUyYjUyMDktNWJjNy00OGIwLTg5NmMtOWNjYTg4OWM0YTRiIiwidCI6ImM5NGQzNzNmLTVmMzMtNDVmNC05MWVkLTdhMTIxMWM4MTFiOCIsImMiOjl9', '_blank')">
+                  <i class="fas fa-chart-pie text-accent-500 mb-1 md:mb-2"></i>
+                  <div class="text-xs md:text-sm">Power BI</div>
+                </div>
+                <div class="project-tab bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700" onclick="window.open('https://drive.google.com/file/d/1IB6T0pk6NnSewA29qnIc8wFkJOHE7YEi/view?usp=sharing', '_blank')">
+                  <i class="fas fa-file-alt text-primary-500 mb-1 md:mb-2"></i>
+                  <div class="text-xs md:text-sm">Documentation</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- House Prices Project -->
+          <div class="project-card animate-slide-in-left">
+            <div class="p-6 md:p-8">
+              <div class="flex items-center mb-4 md:mb-6">
+                <div class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center mr-3 md:mr-4">
+                  <i class="fas fa-home text-white text-sm md:text-base"></i>
+                </div>
+                <h3 class="text-xl md:text-2xl font-bold">House Price Prediction</h3>
+              </div>
+              <p class="text-neutral-600 dark:text-neutral-300 mb-4 md:mb-6 text-sm md:text-base">
+                This project predicts house prices and identifies key drivers. Location, bathrooms, basement, A/C, and stories strongly influence prices, while bedrooms have minimal effect.
+              </p>
+              <div class="grid grid-cols-3 gap-2 md:gap-3 mb-4 md:mb-6 project-tab-grid">
+                <div class="project-tab bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700" onclick="window.open('https://colab.research.google.com/drive/1vAiHaq-171IOCSGl1oJz3FYOtBcQNv9a?usp=sharing', '_blank')">
+                  <i class="fas fa-book-open text-primary-500 mb-1 md:mb-2"></i>
+                  <div class="text-xs md:text-sm">Notebook</div>
+                </div>
+                <div class="project-tab bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700" onclick="window.open('https://app.powerbi.com/view?r=eyJrIjoiMDdlOThlNDgtYTFiMi00MzE4LWE1OTQtY2JkZDU1NDdmNWI5IiwidCI6ImM5NGQzNzNmLTVmMzMtNDVmNC05MWVkLTdhMTIxMWM4MTFiOCIsImMiOjl9', '_blank')">
+                  <i class="fas fa-chart-pie text-accent-500 mb-1 md:mb-2"></i>
+                  <div class="text-xs md:text-sm">Power BI</div>
+                </div>
+                <div class="project-tab bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700" onclick="window.open('https://drive.google.com/file/d/1VfRnp17VjHN0zRr8rffoW3eUM_8XvtS5/view?usp=sharing', '_blank')">
+                  <i class="fas fa-file-alt text-primary-500 mb-1 md:mb-2"></i>
+                  <div class="text-xs md:text-sm">Documentation</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Amazon Products Project -->
+          <div class="project-card animate-slide-in-right">
+            <div class="p-6 md:p-8">
+              <div class="flex items-center mb-4 md:mb-6">
+                <div class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-gradient-to-br from-accent-500 to-primary-500 flex items-center justify-center mr-3 md:mr-4">
+                  <i class="fab fa-amazon text-white text-sm md:text-base"></i>
+                </div>
+                <h3 class="text-xl md:text-2xl font-bold">E-commerce Revenue & Product Analysis</h3>
+              </div>
+              <p class="text-neutral-600 dark:text-neutral-300 mb-4 md:mb-6 text-sm md:text-base">
+                This project analyzes revenue drivers, product performance, discounts, and reviews. Key insights show revenue is concentrated in a few categories, discounts boost sales, and some high-volume SKUs have low ratings.
+              </p>
+              <div class="grid grid-cols-3 gap-2 md:gap-3 mb-4 md:mb-6 project-tab-grid">
+                <div class="project-tab bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700" onclick="window.open('https://colab.research.google.com/drive/1mhgrL6qmwt1WcuypOc4UzrUG37YtGBRY?usp=sharing', '_blank')">
+                  <i class="fas fa-book-open text-primary-500 mb-1 md:mb-2"></i>
+                  <div class="text-xs md:text-sm">Notebook</div>
+                </div>
+                <div class="project-tab bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700" onclick="window.open('https://app.powerbi.com/view?r=eyJrIjoiMjZhZmZjYzctNDRhZC00ODQ1LTlhZTktMWJjMGQ4MTQ4YTY4IiwidCI6ImM5NGQzNzNmLTVmMzMtNDVmNC05MWVkLTdhMTIxMWM4MTFiOCIsImMiOjl9', '_blank')">
+                  <i class="fas fa-chart-pie text-accent-500 mb-1 md:mb-2"></i>
+                  <div class="text-xs md:text-sm">Power BI</div>
+                </div>
+                <div class="project-tab bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700" onclick="window.open('https://drive.google.com/file/d/1v2s2pw84oDLvSkoOYX9heM5sZhV5ajkQ/view?usp=sharing', '_blank')">
+                  <i class="fas fa-file-alt text-primary-500 mb-1 md:mb-2"></i>
+                  <div class="text-xs md:text-sm">Documentation</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Vehicle Resale Profitability Project -->
+          <div class="project-card animate-slide-in-left">
+            <div class="p-6 md:p-8">
+              <div class="flex items-center mb-4 md:mb-6">
+                <div class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center mr-3 md:mr-4">
+                  <i class="fas fa-car text-white text-sm md:text-base"></i>
+                </div>
+                <h3 class="text-xl md:text-2xl font-bold">Vehicle Profitability Analysis</h3>
+              </div>
+              <p class="text-neutral-600 dark:text-neutral-300 mb-4 md:mb-6 text-sm md:text-base">
+                This project identifies drivers of profit. Key factors include make, model, condition, mileage, geography, and seller channel, with seasonal trends impacting sales.
+              </p>
+              <div class="grid grid-cols-3 gap-2 md:gap-3 mb-4 md:mb-6 project-tab-grid">
+                <div class="project-tab bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700" onclick="window.open('https://colab.research.google.com/drive/1NEHDOFE_EmlpL49h35jmVJDs9cCPj1IQ?usp=sharing', '_blank')">
+                  <i class="fas fa-book-open text-primary-500 mb-1 md:mb-2"></i>
+                  <div class="text-xs md:text-sm">Notebook</div>
+                </div>
+                <div class="project-tab bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700" onclick="window.open('https://app.powerbi.com/view?r=eyJrIjoiZmVjYjhlYzAtYzc3OC00MWE3LTk2OTgtODc4MGJlMmQ3NWUzIiwidCI6ImM5NGQzNzNmLTVmMzMtNDVmNC05MWVkLTdhMTIxMWM4MTFiOCIsImMiOjl9', '_blank')">
+                  <i class="fas fa-chart-pie text-accent-500 mb-1 md:mb-2"></i>
+                  <div class="text-xs md:text-sm">Power BI</div>
+                </div>
+                <div class="project-tab bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700" onclick="window.open('https://drive.google.com/file/d/1NScD8EnqLksgfxah3cKRxdKlmHDWmePU/view?usp=sharing', '_blank')">
+                  <i class="fas fa-file-alt text-primary-500 mb-1 md:mb-2"></i>
+                  <div class="text-xs md:text-sm">Documentation</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-neutral-900 text-neutral-400 py-8 md:py-12">
+    <div class="max-w-7xl mx-auto px-6 text-center">
+      <div class="flex justify-center space-x-4 md:space-x-6 mb-4 md:mb-6">
+        <a href="https://www.linkedin.com/in/mustafa-al-ogaidi-578ba8385" target="_blank" class="text-neutral-400 hover:text-primary-400 transition-colors">
+          <i class="fab fa-linkedin text-xl md:text-2xl"></i>
+        </a>
+        <a href="https://github.com/mustafa-sam" target="_blank" class="text-neutral-400 hover:text-primary-400 transition-colors">
+          <i class="fab fa-github text-xl md:text-2xl"></i>
+        </a>
+        <a href="mailto:mustafa.ogaidi@gmail.com" class="text-neutral-400 hover:text-primary-400 transition-colors">
+          <i class="fas fa-envelope text-xl md:text-2xl"></i>
+        </a>
+      </div>
+      <p class="text-xs md:text-sm">© 2024 Mustafa Al-Ogaidi. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('active');
+      mobileMenuBtn.querySelector('i').className = mobileMenu.classList.contains('active') ? 
+        'fas fa-times text-gray-600 dark:text-gray-300' : 
+        'fas fa-bars text-gray-600 dark:text-gray-300';
+    });
+
+    // Theme toggle
+    const themeToggle = document.getElementById('theme-toggle');
+    const html = document.documentElement;
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (prefersDark) html.classList.add('dark');
+    themeToggle.addEventListener('click', () => {
+      html.classList.toggle('dark');
+      themeToggle.querySelector('i').className = html.classList.contains('dark') ? 'fas fa-sun text-gray-300' : 'fas fa-moon text-gray-600';
+    });
+
+    // Page navigation
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+        page.style.display = 'none';
+      });
+      const targetPage = document.getElementById(pageId);
+      targetPage.style.display = 'block';
+      setTimeout(() => {
+        targetPage.classList.add('active');
+      }, 10);
+      
+      // Close mobile menu if open
+      if (mobileMenu.classList.contains('active')) {
+        mobileMenu.classList.remove('active');
+        mobileMenuBtn.querySelector('i').className = 'fas fa-bars text-gray-600 dark:text-gray-300';
+      }
+    }
+
+    function scrollToExperience() {
+      showPage('home');
+      setTimeout(() => {
+        const experienceSection = document.getElementById('work-experience');
+        if (experienceSection) {
+          experienceSection.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 300);
+    }
+
+    // Scroll-aware animation
+    function revealOnScroll() {
+      const scrollItems = document.querySelectorAll('.scroll-item');
+      const windowHeight = window.innerHeight;
+      
+      scrollItems.forEach(item => {
+        const itemTop = item.getBoundingClientRect().top;
+        if (itemTop < windowHeight - 100) {
+          item.classList.add('visible');
+        }
+      });
+    }
+
+    window.addEventListener('scroll', revealOnScroll);
+    window.addEventListener('load', revealOnScroll);
+
+    // Typing animation
+    document.addEventListener('DOMContentLoaded', function(){
+      const texts = ["Machine Learning Enthusiast", "Dashboard Creator", "Data Analyst", "Python", "SQL", "Excel"];
+      let idx = 0, charIdx = 0;
+      const typed = document.getElementById('typed-text');
+      function type(){ 
+        if(charIdx < texts[idx].length){ 
+          typed.textContent += texts[idx][charIdx++]; 
+          setTimeout(type,100);
+        } else {setTimeout(erase,2000);} 
+      }
+      function erase(){ 
+        if(charIdx > 0){
+          typed.textContent = texts[idx].substring(0,--charIdx); 
+          setTimeout(erase,50);
+        } else { 
+          idx=(idx+1)%texts.length; 
+          setTimeout(type,500); 
+        } 
+      }
+      type();
+    });
+
+    showPage('home');
+  </script>
+</body>
+</html>
